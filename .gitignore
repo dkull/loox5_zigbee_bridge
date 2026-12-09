@@ -1,0 +1,16 @@
+# Keys, builds, tools and vendor files.
+/local/
+/ha-bluetooth-mesh/
+/provision_run.log
+*.apk
+*.apks
+*.xapk
+*.connect
+phase0_state.json*
+loox_credentials.h
+*.key
+*.uf2
+# Local working notes.
+/docs/Next.txt
+/handover.md
+/progress.md

@@ -1,0 +1,14 @@
+# syntax=docker/dockerfile:1
+FROM eclipse-temurin:21-jre-jammy AS unpack
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends unzip \
+    && rm -rf /var/lib/apt/lists/*
+
+ADD --checksum=sha256:1755e4242ade71a077438723689f404079592ec7764a3a0572f98fef94ebcbf3 \
+    https://github.com/skylot/jadx/releases/download/v1.5.7/jadx-1.5.7.zip /tmp/jadx.zip
+RUN unzip -q /tmp/jadx.zip -d /opt/jadx && chmod +x /opt/jadx/bin/jadx
+
+FROM eclipse-temurin:21-jre-jammy
+COPY --from=unpack /opt/jadx /opt/jadx
+WORKDIR /work
+ENTRYPOINT ["/opt/jadx/bin/jadx"]

@@ -1,0 +1,34 @@
+/* ZBOSS storage sits below the settings partition. */
+
+/ {
+	chosen {
+		ncs,zigbee-timer = &timer2;
+	};
+};
+
+&timer2 {
+	status = "okay";
+};
+
+&code_partition {
+	reg = <0x00027000 0x000bc000>;
+};
+
+&flash0 {
+	partitions {
+		zboss_nvram: partition@e3000 {
+			label = "zboss-nvram";
+			reg = <0x000e3000 0x00008000>;
+		};
+
+		zboss_product_config: partition@eb000 {
+			label = "zboss-product-config";
+			reg = <0x000eb000 0x00001000>;
+		};
+	};
+};
+
+/* The bridge does not use the IMU. */
+&lsm6ds3tr_c {
+	status = "disabled";
+};
