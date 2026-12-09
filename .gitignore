@@ -14,3 +14,5 @@ loox_credentials.h
 /docs/Next.txt
 /handover.md
 /progress.md
+# Python leftovers.
+__pycache__/

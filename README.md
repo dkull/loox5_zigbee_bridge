@@ -33,7 +33,7 @@ The nRF52840 has one radio for both protocols, and Bluetooth has priority over Z
 
 ## Getting started
 
-1. **Commission the distributor** into a Mesh network of your own from the PC. [docs/research.md](docs/research.md) describes it. Stage 1 provisions the distributor with a script of the upstream project. Stage 2 configures the output and rejoins; it was done in Python sessions with the upstream library, and the wire record lists every message, but this repository has no script for it. The result is the saved Mesh state `local/bench/phase0_state.json`.
+1. **Commission the distributor** into a Mesh network of your own from the PC. [docs/research.md](docs/research.md) describes it. It has two stages: provisioning, then configuring the output and rejoining. On the bench they were done step by step in Python sessions. `tools/commission.py` puts them into one run, but it is untested: it was written afterwards and has never run against a distributor. The result is the saved Mesh state `local/bench/phase0_state.json`.
 2. **Build** the firmware with that state: [Build](#build).
 3. **Flash** the board: [Flashing](#flashing).
 4. **Join Zigbee.** Permit joining on the coordinator. An unjoined bridge searches all channels for 200 seconds after power-up, and the serial command `join` restarts the search. The bridge appears as `Loox5 Mesh Bridge`, a Dimmable Light at endpoint 10.
@@ -52,6 +52,8 @@ The nRF52840 has one radio for both protocols, and Bluetooth has priority over Z
 | `firmware/src/fatal.c` | Crash policy |
 | `firmware/build.ps1`, `firmware/flash.ps1` | Build in Docker, and checked flashing over UF2 |
 | `loox.ps1` | Sends one serial command to the bridge |
+| `tools/commission.py` | Commissions a distributor in one run. Untested on hardware |
+| `tools/check_commission.py` | Checks that script against a simulated distributor, without a radio |
 | `docs/research.md` | Commissioning without the app: plan, bench results and wire record |
 | `docs/bring-up.md` | Measurements, and what is not yet tested |
 | `Dockerfile.jadx` | Pinned JADX image for inspecting the vendor app |

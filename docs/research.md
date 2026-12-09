@@ -4,6 +4,29 @@ This is the research behind the bridge, as written during the work on 2026-12-08
 
 Commands run from the repository root. `local/` and `ha-bluetooth-mesh/` are created by these steps and are not part of the repository. `local/` holds keys and stays private.
 
+## Commissioning script
+
+`tools/commission.py` puts stages 1 and 2 below into one run. **It is untested.** It was written after the bench work, from the Python that the bench sessions ran and from the wire record, and it has never run against a distributor. Only its message bytes and its bookkeeping were checked, offline, against a simulated distributor. `tools/check_commission.py` repeats that check in the same Python environment.
+
+Set up the Python environment with the first command block of stage 1, reset the distributor into provisioning mode, and run from the repository root:
+
+```powershell
+& (Resolve-Path 'local/bench/windows-venv/Scripts/python.exe').Path tools/commission.py
+```
+
+The script does this in order:
+
+1. Provisions the distributor over PB-GATT, unless the saved state already holds it. `--device-uuid` picks one distributor when several are beaconing.
+2. Adds the AppKey and reads the composition. If the lighting models are already there, it goes on at step 6.
+3. Binds the AppKey to vendor models `0x1000` and `0x1002` and sets port 1 to the white-strip profile (`01 11 00`). It stops if another port configuration is present.
+4. Writes the commissioning credential and sends Config Node Reset.
+5. Provisions the distributor again at its saved Bluetooth address.
+6. Binds Generic OnOff Server and Light Lightness Server and reads both states. It does not switch the light.
+
+It can be run again after a failure, because the state file records a pending rejoin as `rejoin_pending`. If the distributor never received the reset, remove that entry from the state file by hand. After a factory reset of a commissioned distributor, run once with `--reprovision`: it forgets the saved node and keeps the network keys. The distributor then gets a new address, so build and flash the firmware again.
+
+The console output includes the new DeviceKey, and the frame log `provision_run.log` beside the state file holds key material. Keep both private.
+
 ## Goal
 
 The target is a locally commissioned bridge for the Häfele Connect Mesh 6-way distributor **850.00.042**. Start with one monochrome output exposed as a Dimmable Light to the existing Zigbee2MQTT coordinator. The nRF52840 handles both Zigbee and Bluetooth Mesh in the finished bridge. Use the Windows Bluetooth adapter to test the distributor before porting the proven sequence to the nRF52840.
